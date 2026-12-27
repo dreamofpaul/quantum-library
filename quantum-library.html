@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f8ecdf">
+<title>Quantum Library</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=DM+Serif+Display&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#fff;--text:#1a1a1a;--muted:#6b6560;--accent:#9b2c2c;--border:#e2ddd7;--light:#f9f6f2}
+body{font-family:'Inter',-apple-system,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;-webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding:0 24px}
+.topbar{display:flex;justify-content:space-between;align-items:center;padding:24px 0 16px;font-size:14px;color:var(--muted)}
+.topbar a{color:var(--muted);text-decoration:none}.topbar a:hover{color:var(--text)}
+.site-title{font-family:'DM Serif Display',serif;font-size:clamp(48px,10vw,88px);font-weight:400;text-align:center;padding:16px 0 20px;line-height:1}
+.title-line{border-top:3.5px solid var(--text);margin-bottom:40px}
+.tagline{font-size:20px;font-weight:600;line-height:1.4;margin-bottom:32px;max-width:540px}
+.section-card{display:flex;justify-content:space-between;align-items:center;border:1px solid var(--border);border-radius:8px;padding:20px 24px;margin-bottom:12px;text-decoration:none;color:var(--text);cursor:pointer;transition:background .15s}
+.section-card:hover{background:var(--light)}
+.section-card h3{font-size:16px;font-weight:600}.section-card p{font-size:14px;color:var(--muted);margin-top:2px}
+.section-card .arrow{font-size:20px;color:var(--muted)}
+.section-stats{font-size:13px;color:var(--muted);font-family:monospace;margin-top:8px}
+.section-row{display:flex;align-items:flex-start;padding:32px 0;border-bottom:1px solid var(--border);gap:32px}
+.section-row:last-child{border-bottom:none}
+.section-name{font-family:'DM Serif Display',serif;font-size:clamp(28px,4vw,40px);font-weight:400;min-width:200px;flex-shrink:0}
+.section-desc{font-size:15px;color:var(--muted);line-height:1.5;flex:1}
+.coming-badge{font-size:11px;font-weight:600;letter-spacing:1px;color:var(--muted);border:1px solid var(--border);padding:4px 12px;border-radius:4px;white-space:nowrap;align-self:flex-start;margin-top:8px}
+.gate-page{display:none}.gate-page.active{display:block}.homepage.hidden{display:none}.course-page{display:none}.course-page.active{display:block}
+.gate-title{font-family:'DM Serif Display',serif;font-size:clamp(36px,6vw,56px);font-weight:400;line-height:1.1;margin-bottom:24px;max-width:500px}
+.price-old{font-family:'DM Serif Display',serif;font-size:36px;color:var(--muted);text-decoration:line-through}
+.price-free{font-family:'DM Serif Display',serif;font-size:36px;color:var(--accent);margin-bottom:20px}
+.gate-desc{font-size:16px;color:var(--muted);line-height:1.6;max-width:480px;margin-bottom:16px}
+.gate-stats{font-size:13px;color:var(--muted);font-family:monospace;margin-bottom:48px}
+.gate-container{display:grid;grid-template-columns:1fr 1fr;gap:60px;margin-top:40px;padding-top:40px;border-top:3px solid var(--text)}
+.gate-box{}
+.gate-timer{text-align:right;margin-bottom:16px}
+.timer-nums{font-size:32px;font-weight:700;font-family:monospace}
+.timer-labels{font-size:11px;color:var(--muted);letter-spacing:1px}
+.timer-label{display:inline-block;width:56px;text-align:center}
+.step-label{font-size:13px;color:var(--muted);font-weight:500;margin-bottom:4px}
+.step-title{font-size:20px;font-weight:700;margin-bottom:8px}
+.step-desc{font-size:14px;color:var(--muted);margin-bottom:16px}
+.input-row{display:flex;gap:8px;margin-bottom:12px}
+.input-row input{flex:1;padding:12px 16px;border:1px solid var(--border);border-radius:6px;font-size:14px;font-family:inherit}
+.input-row input:focus{outline:none;border-color:var(--text)}
+.btn-paste{padding:12px 20px;border:1px solid var(--border);border-radius:6px;background:var(--bg);cursor:pointer;font-size:14px;font-weight:500;font-family:inherit}
+.btn-paste:hover{background:var(--light)}
+.btn-continue,.btn-follow{display:block;width:100%;padding:14px;background:var(--text);color:#fff;border:none;border-radius:6px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit;text-align:center;text-decoration:none}
+.btn-continue:hover,.btn-follow:hover{background:#333}
+.btn-follow{display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-back{font-size:14px;color:var(--muted);text-decoration:none;margin-top:12px;display:inline-block}.btn-back:hover{color:var(--text)}
+.step-done{opacity:.4;pointer-events:none}
+.error-msg{color:var(--accent);font-size:13px;margin-top:8px;display:none}
+.tabs{position:sticky;top:0;z-index:100;background:var(--bg);display:flex;align-items:center;border-bottom:1px solid var(--border);overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tab{padding:12px 20px;font-size:14px;font-weight:500;color:var(--muted);cursor:pointer;white-space:nowrap;border:none;background:none;font-family:inherit;text-decoration:none}
+.tab:hover{color:var(--text)}
+.tab.active{background:var(--text);color:#fff;border-radius:6px;margin:6px 4px;padding:8px 16px}
+.tab-count{font-size:12px;opacity:.7;margin-left:4px}
+.tab-arrow{border:1px solid var(--border);border-radius:6px;padding:8px 14px;margin:6px 4px;font-size:13px}
+.tab-arrow:hover{background:var(--light)}
+.course-header{font-family:'DM Serif Display',serif;font-size:28px;font-weight:400;margin:32px 0 8px}
+.progress-label{font-size:14px;color:var(--muted);font-weight:600;margin-bottom:24px}
+.group-label{font-size:13px;font-weight:600;color:var(--accent);margin:32px 0 12px;letter-spacing:.3px}
+.module-row{display:flex;align-items:flex-start;gap:16px;padding:20px 24px;background:var(--light);border-radius:10px;margin-bottom:8px;cursor:pointer;transition:background .15s}
+.module-row:hover{background:#f0ece6}
+.module-num{font-size:14px;font-weight:700;color:var(--muted);background:#fff;border:1px solid var(--border);width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.module-info{flex:1}
+.module-title-text{font-size:16px;font-weight:700;margin-bottom:4px}
+.module-concepts-preview{font-size:13px;color:var(--muted)}
+.module-score{font-size:13px;color:var(--muted);white-space:nowrap;align-self:center}
+.module-detail{display:none;padding:0 24px 24px;background:var(--light);border-radius:0 0 10px 10px;margin-top:-8px;margin-bottom:8px}
+.module-detail.open{display:block}
+.learning-obj{font-size:15px;margin:16px 0;padding:16px 0;border-top:1px solid var(--border)}
+.learning-obj strong{font-size:13px;color:var(--muted);display:block;margin-bottom:4px}
+.concept-tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:20px}
+.concept-tag{font-size:13px;padding:5px 12px;border:1px solid var(--border);border-radius:20px;background:#fff}
+.study-grid{display:grid;grid-template-columns:1fr 1fr;gap:32px}
+.study-col h4,.prove-col h4{font-size:14px;color:var(--muted);margin-bottom:16px;border-bottom:1px solid var(--border);padding-bottom:8px}
+.study-item{margin-bottom:20px}
+.study-concept{font-size:13px;font-weight:600;color:var(--accent);margin-bottom:4px}
+.study-link{font-size:15px;font-weight:500;color:var(--text);text-decoration:none}.study-link:hover{text-decoration:underline}
+.study-meta{font-size:13px;color:var(--muted);margin-top:2px}
+.prove-item{display:flex;gap:10px;margin-bottom:14px;align-items:flex-start}
+.prove-check{width:20px;height:20px;border:2px solid var(--border);border-radius:4px;flex-shrink:0;margin-top:2px;cursor:pointer;appearance:none;-webkit-appearance:none}
+.prove-check:checked{background:var(--text);border-color:var(--text)}
+.prove-text{font-size:14px}
+.module-next{font-size:14px;color:var(--muted);margin-top:16px;padding-top:16px;border-top:1px solid var(--border)}
+.module-next strong{color:var(--text)}
+.tab-panel{display:none}.tab-panel.active{display:block}
+.res-category{font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin:32px 0 12px}
+.res-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
+.res-item{padding:16px 20px;border:1px solid var(--border);border-radius:8px;text-decoration:none;color:var(--text);display:block;transition:background .15s}
+.res-item:hover{background:var(--light)}
+.res-item h4{font-size:15px;font-weight:600;margin-bottom:2px}
+.res-item .author{font-size:13px;color:var(--muted)}
+.res-tag{display:inline-block;font-size:11px;font-weight:500;padding:2px 8px;border-radius:4px;background:#d4edda;color:#155724;margin-top:4px}
+.paper-item{padding:16px 20px;border:1px solid var(--border);border-radius:8px;text-decoration:none;color:var(--text);display:block;transition:background .15s}
+.paper-item:hover{background:var(--light)}
+.paper-item h4{font-size:15px;font-weight:600;margin-bottom:2px}
+.paper-item .author{font-size:13px;color:var(--muted)}
+.paper-tag{display:inline-block;font-size:11px;font-weight:500;padding:2px 8px;border-radius:4px;background:#fff3cd;color:#856404;margin-top:4px}
+footer{text-align:center;padding:48px 24px;margin-top:60px;border-top:1px solid var(--border);font-size:14px;color:var(--muted)}
+footer a{color:var(--muted);text-decoration:none}footer a:hover{color:var(--text)}
+.disclaimer{font-size:13px;color:var(--muted);line-height:1.6;margin-top:48px;padding-top:24px;border-top:1px solid var(--border)}
+.disclaimer a{color:var(--muted)}.disclaimer a:hover{color:var(--text)}
+@media(max-width:700px){.section-row{flex-direction:column;gap:8px}.section-name{min-width:auto}.gate-container{grid-template-columns:1fr}.res-grid{grid-template-columns:1fr}.study-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<!-- HOMEPAGE -->
+<div class="homepage" id="homepage">
+<div class="wrap">
+<div class="topbar"><div>Free edition &middot; Curated by <a href="https://x.com/neotdal" target="_blank">@neotdal</a></div></div>
+<div class="site-title">Quantum Library</div>
+<div class="title-line"></div>
+<p class="tagline">Free courses, books and tools for people who build with AI, or plan to.</p>
+
+<div class="section-card" onclick="showGate()">
+  <div><h3>The AI Course: From Zero to Your First Shipped Model</h3><p>A ten-module course in order. Neural networks, LLMs, prompt engineering, AI agents, then how to fine-tune, deploy and ship a model of your own.</p><div class="section-stats">10 modules &middot; 62 concepts &middot; 30+ university courses &middot; 40+ free books</div></div>
+  <span class="arrow">&rarr;</span>
+</div>
+<div class="section-card" onclick="showGate()">
+  <div><h3>Where to build</h3><p>AI platforms, cloud APIs and dev tools, in one list.</p></div>
+  <span class="arrow">&rarr;</span>
+</div>
+
+<div class="section-row"><div class="section-name">AI Trading</div><div class="section-desc">Algorithmic trading with ML. Time-series forecasting, sentiment analysis, backtesting and reinforcement learning.</div><span class="coming-badge">COMING LATER</span></div>
+<div class="section-row"><div class="section-name">Robotics</div><div class="section-desc">Sim-to-real transfer, robot learning, manipulation, locomotion and sensor fusion.</div><span class="coming-badge">COMING LATER</span></div>
+<div class="section-row"><div class="section-name">AI Art</div><div class="section-desc">Image generation, video synthesis, music AI. Stable Diffusion, ComfyUI, Midjourney and AI filmmaking.</div><span class="coming-badge">COMING LATER</span></div>
+</div></div>
+
+<!-- GATE PAGE -->
+<div class="gate-page" id="gatePage">
+<div class="wrap">
+<div class="topbar"><div>Free edition &middot; Curated by <a href="https://x.com/neotdal" target="_blank">@neotdal</a></div></div>
+<div style="font-family:'DM Serif Display',serif;font-size:22px;margin-bottom:8px">Quantum Library</div>
+<div class="title-line"></div>
+
+<div class="gate-container">
+  <div>
+    <div class="gate-title">The AI Course: From Zero to Your First Shipped Model</div>
+    <div class="price-old">$1,300/year</div>
+    <div class="price-free">Free forever</div>
+    <div class="gate-desc">Ten modules in order. Neural networks and deep learning, then LLMs and transformers, prompt engineering and AI agents, then how to fine-tune, deploy and ship a model of your own.</div>
+    <div class="gate-stats">Inside: 10 modules &middot; 62 concepts &middot; 30+ courses &middot; 40+ free books &middot; 15 landmark papers</div>
+  </div>
+  <div class="gate-box">
+    <div class="gate-timer"><div>Finish the steps in</div><div class="timer-nums" id="timer">23 : 59 : 59</div><div class="timer-labels"><span class="timer-label">Hours</span><span class="timer-label">Min</span><span class="timer-label">Sec</span></div></div>
+    <div id="step1">
+      <div class="step-label">Step 1 of 2</div>
+      <div class="step-title">Paste the post link</div>
+      <div class="step-desc">Go back to the X post that brought you here, tap Share, then Copy link, and paste it below.</div>
+      <div class="input-row"><input type="text" id="postInput" placeholder="https://x.com/neotdal/status/..."><button class="btn-paste" onclick="pasteLink()">Paste</button></div>
+      <button class="btn-continue" onclick="validatePost()">Continue</button>
+      <div class="error-msg" id="postError">Please paste a valid link to an X post by @neotdal</div>
+    </div>
+    <div id="step2" class="step-done">
+      <div class="step-label">Step 2 of 2</div>
+      <div class="step-title">Follow on X</div>
+      <div class="step-desc">Tap Follow, follow @neotdal on X, then come back to this tab. The desk will be open.</div>
+      <a href="https://x.com/intent/follow?screen_name=neotdal" target="_blank" class="btn-follow" onclick="setTimeout(unlockCourse,3000)"><svg width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>Follow @neotdal</a>
+      <a href="#" class="btn-back" onclick="showStep1();return false">&larr; Back</a>
+    </div>
+  </div>
+</div>
+</div></div>
+
+<!-- COURSE PAGE -->
+<div class="course-page" id="coursePage">
+<div class="wrap">
+<div class="topbar"><div>Free edition &middot; Curated by <a href="https://x.com/neotdal" target="_blank">@neotdal</a></div></div>
+<div style="font-family:'DM Serif Display',serif;font-size:22px;margin-bottom:8px">Quantum Library</div>
+<div class="title-line"></div>
+</div>
+
+<div class="tabs"><div class="wrap" style="display:flex;align-items:center;gap:0;padding:0 24px;overflow-x:auto">
+<button class="tab active" onclick="showTab('course',this)">Course<span class="tab-count">0/26</span></button>
+<button class="tab" onclick="showTab('university',this)">University Courses<span class="tab-count">30+</span></button>
+<button class="tab" onclick="showTab('books',this)">Books<span class="tab-count">40+</span></button>
+<button class="tab" onclick="showTab('papers',this)">Papers<span class="tab-count">15</span></button>
+<button class="tab tab-arrow" onclick="showTab('platforms',this)">Where to build &rarr;</button>
+</div></div>
+
+<div class="wrap">
+
+<!-- TAB: COURSE -->
+<div class="tab-panel active" id="panel-course">
+<h2 class="course-header">The course</h2>
+<div class="progress-label">Progress 0/26</div>
+
+<div class="group-label">Learn the fundamentals</div>
+
+<div class="module-row" onclick="toggleModule('m1')"><div class="module-num">01</div><div class="module-info"><div class="module-title-text">Foundations of Machine Learning</div><div class="module-concepts-preview">Supervised vs unsupervised &middot; Linear regression &middot; Bias-variance &middot; Cross-validation &middot; Decision trees &middot; SVMs &middot; Metrics</div></div><div class="module-score">0/3</div></div>
+<div class="module-detail" id="m1">
+<div class="learning-obj"><strong>You will be able to</strong>Classify a dataset, evaluate the model, and explain why it works or fails.</div>
+<div class="concept-tags"><span class="concept-tag">Supervised vs unsupervised</span><span class="concept-tag">Linear & logistic regression</span><span class="concept-tag">Bias-variance tradeoff</span><span class="concept-tag">Cross-validation</span><span class="concept-tag">Decision trees</span><span class="concept-tag">SVMs & k-NN</span><span class="concept-tag">Evaluation metrics</span></div>
+<div class="study-grid"><div class="study-col"><h4>Study</h4>
+<div class="study-item"><div class="study-concept">Supervised vs unsupervised</div><a class="study-link" href="https://www.youtube.com/@statquest" target="_blank">StatQuest: ML Fundamentals ↗</a><div class="study-meta">StatQuest &middot; Video series</div></div>
+<div class="study-item"><div class="study-concept">Linear & logistic regression</div><a class="study-link" href="https://www.youtube.com/@statquest" target="_blank">StatQuest: Regression series ↗</a><div class="study-meta">StatQuest &middot; ~30 min each</div></div>
+<div class="study-item"><div class="study-concept">Bias-variance</div><a class="study-link" href="https://www.youtube.com/@statquest" target="_blank">StatQuest: Bias and Variance ↗</a><div class="study-meta">StatQuest &middot; 7 min</div></div>
+<div class="study-item"><div class="study-concept">Decision trees</div><a class="study-link" href="https://www.youtube.com/@statquest" target="_blank">StatQuest: Decision Trees ↗</a><div class="study-meta">StatQuest &middot; 18 min</div></div>
+<div class="study-item"><div class="study-concept">Full foundations</div><a class="study-link" href="http://ciml.info/dl/v0_99/ciml-v0_99-all.pdf" target="_blank">A Course in Machine Learning — Hal Daumé III ↗</a><div class="study-meta">Free PDF &middot; Textbook</div></div>
+</div><div class="prove-col"><h4>Prove it</h4>
+<div class="prove-item"><input type="checkbox" class="prove-check"><span class="prove-text">Pick a Kaggle dataset. Train a classifier with scikit-learn. Report precision, recall, F1.</span></div>
+<div class="prove-item"><input type="checkbox" class="prove-check"><span class="prove-text">Explain bias-variance in one paragraph using your model as the example.</span></div>
+<div class="prove-item"><input type="checkbox" class="prove-check"><span class="prove-text">Compare decision tree vs logistic regression on the same data. Which wins and why?</span></div>
+</div></div>
+<div class="module-next">Next <strong>02 &middot; Neural Networks & Deep Learning</strong> &darr;</div>
+</div>
+
+<div class="module-row" onclick="toggleModule('m2')"><div class="module-num">02</div><div class="module-info"><div class="module-title-text">Neural Networks & Deep Learning</div><div class="module-concepts-preview">Neural nets &middot; Backpropagation &middot; Activation functions &middot; CNNs &middot; RNNs &middot; Optimizers &middot; Regularization</div></div><div class="module-score">0/3</div></div>
+<div class="module-detail" id="m2"><div class="learning-obj"><strong>You will be able to</strong>Build, train and debug a neural network from scratch in PyTorch.</div><div class="concept-tags"><span class="concept-tag">Neural networks</span><span class="concept-tag">Backpropagation</span><span class="concept-tag">Activation functions</span><span class="concept-tag">CNNs</span><span class="concept-tag">RNNs & LSTMs</span><span class="concept-tag">Optimizers</span><span class="concept-tag">Regularization</span></div><div class="study-grid"><div class="study-col"><h4>Study</h4><div class="study-item"><div class="study-concept">Neural networks</div><a class="study-link" href="https://www.youtube.com/@3blue1brown" target="_blank">3Blue1Brown: Neural Networks series ↗</a><div class="study-meta">3Blue1Brown &middot; 4 videos</div></div><div class="study-item"><div class="study-concept">Backpropagation</div><a class="study-link" href="https://www.youtube.com/@3blue1brown" target="_blank">3Blue1Brown: Backpropagation ↗</a><div class="study-meta">3Blue1Brown &middot; 14 min</div></div><div class="study-item"><div class="study-concept">Full course</div><a class="study-link" href="http://neuralnetworksanddeeplearning.com" target="_blank">Neural Networks & Deep Learning — Michael Nielsen ↗</a><div class="study-meta">Free online book</div></div></div><div class="prove-col"><h4>Prove it</h4><div class="prove-item"><input type="checkbox" class="prove-check"><span class="prove-text">Build a 2-layer neural network from scratch in NumPy. Train it on MNIST.</span></div><div class="prove-item"><input type="checkbox" class="prove-check"><span class="prove-text">Rebuild the same in PyTorch. Compare training speed.</span></div><div class="prove-item"><input type="checkbox" class="prove-check"><span class="prove-text">Add dropout and batch norm. Measure the effect on validation accuracy.</span></div></div></div></div>
+
+<div class="module-row" onclick="toggleModule('m3')"><div class="module-num">03</div><div class="module-info"><div class="module-title-text">Large Language Models</div><div class="module-concepts-preview">Transformers &middot; Self-attention &middot; Tokenization &middot; GPT architecture &middot; Context window &middot; Scaling laws &middot; Open vs closed</div></div><div class="module-score">0/3</div></div>
+<div class="module-detail" id="m3"><div class="learning-obj"><strong>You will be able to</strong>Explain how a transformer works, and build a tiny GPT from scratch.</div><div class="concept-tags"><span class="concept-tag">Transformers</span><span class="concept-tag">Self-attention</span><span class="concept-tag">Tokenization</span><span class="concept-tag">GPT architecture</span><span class="concept-tag">Context window</span><span class="concept-tag">Scaling laws</span></div><div class="study-grid"><div class="study-col"><h4>Study</h4><div class="study-item"><div class="study-concept">Transformers</div><a class="study-link" href="https://www.youtube.com/@3blue1brown" target="_blank">3Blue1Brown: Transformers ↗</a><div class="study-meta">3Blue1Brown &middot; Visual explainer</div></div><div class="study-item"><div class="study-concept">Build GPT from scratch</div><a class="study-link" href="https://www.youtube.com/@AndrejKarpathy" target="_blank">Andrej Karpathy: Let's build GPT ↗</a><div class="study-meta">Karpathy &middot; 2 hr video</div></div><div class="study-item"><div class="study-concept">The paper</div><a class="study-link" href="https://arxiv.org/pdf/1706.03762" target="_blank">Attention Is All You Need ↗</a><div class="study-meta">Vaswani et al. &middot; Free PDF</div></div></div><div class="prove-col"><h4>Prove it</h4><div class="prove-item"><input type="checkbox" class="prove-check"><span class="prove-text">Follow Karpathy's video. Build a character-level GPT on Shakespeare.</span></div><div class="prove-item"><input type="checkbox" class="prove-check"><span class="prove-text">Write a one-page summary of the Attention paper in your own words.</span></div><div class="prove-item"><input type="checkbox" class="prove-check"><span class="prove-text">Compare Llama, Mistral, GPT-4 and Claude on the same prompt. Note the differences.</span></div></div></div></div>
+
+<div class="group-label">Build with AI</div>
+
+<div class="module-row" onclick="toggleModule('m4')"><div class="module-num">04</div><div class="module-info"><div class="module-title-text">Prompt Engineering & RAG</div><div class="module-concepts-preview">System prompts &middot; Few-shot &middot; Chain-of-thought &middot; Embeddings &middot; Vector DBs &middot; RAG &middot; Structured output</div></div><div class="module-score">0/2</div></div>
+<div class="module-detail" id="m4"></div>
+
+<div class="module-row" onclick="toggleModule('m5')"><div class="module-num">05</div><div class="module-info"><div class="module-title-text">AI Agents & Tool Use</div><div class="module-concepts-preview">Function calling &middot; ReAct &middot; Multi-agent &middot; Memory &middot; Planning &middot; MCP</div></div><div class="module-score">0/2</div></div>
+<div class="module-detail" id="m5"></div>
+
+<div class="module-row" onclick="toggleModule('m6')"><div class="module-num">06</div><div class="module-info"><div class="module-title-text">Computer Vision</div><div class="module-concepts-preview">Image classification &middot; Object detection &middot; Segmentation &middot; GANs &middot; Diffusion &middot; ViT</div></div><div class="module-score">0/2</div></div>
+<div class="module-detail" id="m6"></div>
+
+<div class="module-row" onclick="toggleModule('m7')"><div class="module-num">07</div><div class="module-info"><div class="module-title-text">Natural Language Processing</div><div class="module-concepts-preview">Text classification &middot; NER &middot; Summarization &middot; Translation &middot; Semantic search &middot; TTS</div></div><div class="module-score">0/2</div></div>
+<div class="module-detail" id="m7"></div>
+
+<div class="group-label">Ship it to production</div>
+
+<div class="module-row" onclick="toggleModule('m8')"><div class="module-num">08</div><div class="module-info"><div class="module-title-text">Fine-tuning & Training</div><div class="module-concepts-preview">Transfer learning &middot; LoRA &middot; RLHF &middot; DPO &middot; Dataset curation &middot; Synthetic data</div></div><div class="module-score">0/3</div></div>
+<div class="module-detail" id="m8"></div>
+
+<div class="module-row" onclick="toggleModule('m9')"><div class="module-num">09</div><div class="module-info"><div class="module-title-text">Deployment & MLOps</div><div class="module-concepts-preview">Model serving &middot; Docker &middot; Monitoring &middot; Quantization &middot; CI/CD for ML</div></div><div class="module-score">0/2</div></div>
+<div class="module-detail" id="m9"></div>
+
+<div class="module-row" onclick="toggleModule('m10')"><div class="module-num">10</div><div class="module-info"><div class="module-title-text">AI Safety & Ethics</div><div class="module-concepts-preview">Alignment &middot; Hallucinations &middot; Bias &middot; Interpretability &middot; Red teaming &middot; Governance</div></div><div class="module-score">0/2</div></div>
+<div class="module-detail" id="m10"></div>
+
+<div class="section-card" style="margin-top:32px" onclick="showTab('platforms',document.querySelector('.tab-arrow'))"><div><h3>Where to build</h3><p>AI platforms, cloud APIs and dev tools, in one list.</p></div><span class="arrow">&rarr;</span></div>
+<a href="#" class="btn-back" style="margin-top:16px" onclick="resetProgress();return false">Reset progress</a>
+<div class="disclaimer">For education only. All links lead to third-party sites that Quantum Library does not control.</div>
+</div>
+
+<!-- TAB: UNIVERSITY -->
+<div class="tab-panel" id="panel-university">
+<h2 class="course-header">University Courses</h2>
+<div class="res-category">Stanford</div><div class="res-grid">
+<a href="https://www.youtube.com/playlist?list=PLoROMvodv4rMiGQp3WXShtMGgzqpfVfbU" target="_blank" class="res-item"><h4>CS229: Machine Learning</h4><div class="author">Andrew Ng</div><span class="res-tag">Free</span></a>
+<a href="https://www.youtube.com/playlist?list=PLoROMvodv4rMFqRtEuo6SGjY4XbRIVRd4" target="_blank" class="res-item"><h4>CS231n: CNNs for Visual Recognition</h4><div class="author">Fei-Fei Li, Andrej Karpathy</div><span class="res-tag">Free</span></a>
+<a href="https://www.youtube.com/playlist?list=PLoROMvodv4rOwvldxftJTmoR3mkRaSEUJ" target="_blank" class="res-item"><h4>CS224n: NLP with Deep Learning</h4><div class="author">Chris Manning</div><span class="res-tag">Free</span></a>
+<a href="https://www.youtube.com/playlist?list=PLoROMvodv4rNiJRchCzutFw5ItR_Z27CM" target="_blank" class="res-item"><h4>CS25: Transformers United</h4><div class="author">Stanford</div><span class="res-tag">Free</span></a>
+</div>
+<div class="res-category">MIT</div><div class="res-grid">
+<a href="https://introtodeeplearning.com" target="_blank" class="res-item"><h4>6.S191: Intro to Deep Learning</h4><div class="author">Alexander Amini</div><span class="res-tag">Free</span></a>
+<a href="https://ocw.mit.edu/courses/6-034-artificial-intelligence-fall-2010/" target="_blank" class="res-item"><h4>6.034: Artificial Intelligence</h4><div class="author">Patrick Winston</div><span class="res-tag">Free</span></a>
+<a href="https://ocw.mit.edu/courses/18-065-matrix-methods-in-data-analysis-signal-processing-and-machine-learning-spring-2018/" target="_blank" class="res-item"><h4>18.065: Matrix Methods</h4><div class="author">Gilbert Strang</div><span class="res-tag">Free</span></a>
+</div>
+<div class="res-category">Online Platforms</div><div class="res-grid">
+<a href="https://course.fast.ai" target="_blank" class="res-item"><h4>Practical Deep Learning</h4><div class="author">fast.ai — Jeremy Howard</div><span class="res-tag">Free</span></a>
+<a href="https://www.coursera.org/specializations/machine-learning-introduction" target="_blank" class="res-item"><h4>ML Specialization</h4><div class="author">Coursera — Andrew Ng</div><span class="res-tag">Free to audit</span></a>
+<a href="https://www.coursera.org/specializations/deep-learning" target="_blank" class="res-item"><h4>Deep Learning Specialization</h4><div class="author">Coursera — Andrew Ng</div><span class="res-tag">Free to audit</span></a>
+<a href="https://huggingface.co/learn/nlp-course" target="_blank" class="res-item"><h4>NLP Course</h4><div class="author">Hugging Face</div><span class="res-tag">Free</span></a>
+<a href="https://huggingface.co/learn/deep-rl-course" target="_blank" class="res-item"><h4>Deep RL Course</h4><div class="author">Hugging Face</div><span class="res-tag">Free</span></a>
+<a href="https://www.deeplearning.ai/short-courses/" target="_blank" class="res-item"><h4>Short Courses (30+)</h4><div class="author">DeepLearning.AI</div><span class="res-tag">Free</span></a>
+<a href="https://www.kaggle.com/learn" target="_blank" class="res-item"><h4>Kaggle Learn</h4><div class="author">Kaggle</div><span class="res-tag">Free</span></a>
+<a href="https://www.elementsofai.com" target="_blank" class="res-item"><h4>Elements of AI</h4><div class="author">University of Helsinki</div><span class="res-tag">Free</span></a>
+<a href="https://microsoft.github.io/AI-For-Beginners/" target="_blank" class="res-item"><h4>AI for Beginners</h4><div class="author">Microsoft — 24 lessons</div><span class="res-tag">Free</span></a>
+</div>
+<div class="res-category">YouTube</div><div class="res-grid">
+<a href="https://www.youtube.com/@AndrejKarpathy" target="_blank" class="res-item"><h4>Andrej Karpathy</h4><div class="author">Neural Networks: Zero to Hero</div><span class="res-tag">Free</span></a>
+<a href="https://www.youtube.com/@3blue1brown" target="_blank" class="res-item"><h4>3Blue1Brown</h4><div class="author">Visual math & neural networks</div><span class="res-tag">Free</span></a>
+<a href="https://www.youtube.com/@statquest" target="_blank" class="res-item"><h4>StatQuest</h4><div class="author">Statistics & ML explained simply</div><span class="res-tag">Free</span></a>
+<a href="https://www.youtube.com/@TwoMinutePapers" target="_blank" class="res-item"><h4>Two Minute Papers</h4><div class="author">Latest AI research</div><span class="res-tag">Free</span></a>
+<a href="https://www.youtube.com/@YannicKilcher" target="_blank" class="res-item"><h4>Yannic Kilcher</h4><div class="author">Deep dives into papers</div><span class="res-tag">Free</span></a>
+<a href="https://www.youtube.com/@sentdex" target="_blank" class="res-item"><h4>sentdex</h4><div class="author">Python ML tutorials</div><span class="res-tag">Free</span></a>
+</div>
+</div>
+
+<!-- TAB: BOOKS -->
+<div class="tab-panel" id="panel-books">
+<h2 class="course-header">Free Books</h2><p style="font-size:14px;color:var(--muted);margin-bottom:24px">All free — PDF, HTML, or open access.</p>
+<div class="res-category">Start here</div><div class="res-grid">
+<a href="http://ciml.info/dl/v0_99/ciml-v0_99-all.pdf" target="_blank" class="res-item"><h4>A Course in Machine Learning</h4><div class="author">Hal Daumé III</div><span class="res-tag">Free PDF</span></a>
+<a href="https://artint.info/3e/html/ArtInt3e.html" target="_blank" class="res-item"><h4>AI: Foundations of Computational Agents</h4><div class="author">Poole & Mackworth</div><span class="res-tag">Free HTML</span></a>
+<a href="https://github.com/microsoft/generative-ai-for-beginners" target="_blank" class="res-item"><h4>Generative AI for Beginners</h4><div class="author">Microsoft — 21 lessons</div><span class="res-tag">Free HTML</span></a>
+</div>
+<div class="res-category">Machine Learning</div><div class="res-grid">
+<a href="https://www.statlearning.com" target="_blank" class="res-item"><h4>Intro to Statistical Learning (ISLR)</h4><div class="author">James, Witten, Hastie, Tibshirani</div><span class="res-tag">Free PDF</span></a>
+<a href="https://hastie.su.domains/ElemStatLearn/" target="_blank" class="res-item"><h4>Elements of Statistical Learning</h4><div class="author">Hastie, Tibshirani, Friedman</div><span class="res-tag">Free PDF</span></a>
+<a href="https://mml-book.github.io/book/mml-book.pdf" target="_blank" class="res-item"><h4>Mathematics for Machine Learning</h4><div class="author">Deisenroth, Faisal, Ong</div><span class="res-tag">Free PDF</span></a>
+<a href="https://jakevdp.github.io/PythonDataScienceHandbook/" target="_blank" class="res-item"><h4>Python Data Science Handbook</h4><div class="author">Jake VanderPlas</div><span class="res-tag">Free HTML</span></a>
+<a href="https://christophm.github.io/interpretable-ml-book/" target="_blank" class="res-item"><h4>Interpretable Machine Learning</h4><div class="author">Christoph Molnar</div><span class="res-tag">Free HTML</span></a>
+</div>
+<div class="res-category">Deep Learning</div><div class="res-grid">
+<a href="https://www.deeplearningbook.org" target="_blank" class="res-item"><h4>Deep Learning</h4><div class="author">Goodfellow, Bengio & Courville</div><span class="res-tag">Free HTML</span></a>
+<a href="https://d2l.ai" target="_blank" class="res-item"><h4>Dive into Deep Learning</h4><div class="author">Zhang, Lipton, Li & Smola</div><span class="res-tag">Free HTML + PDF</span></a>
+<a href="http://neuralnetworksanddeeplearning.com" target="_blank" class="res-item"><h4>Neural Networks and Deep Learning</h4><div class="author">Michael Nielsen</div><span class="res-tag">Free HTML</span></a>
+<a href="https://fleuret.org/francois/lbdl.html" target="_blank" class="res-item"><h4>The Little Book of Deep Learning</h4><div class="author">Francois Fleuret — 160 pages</div><span class="res-tag">Free PDF</span></a>
+<a href="https://udlbook.github.io/udlbook/" target="_blank" class="res-item"><h4>Understanding Deep Learning</h4><div class="author">Simon Prince</div><span class="res-tag">Free PDF</span></a>
+</div>
+<div class="res-category">NLP</div><div class="res-grid">
+<a href="https://web.stanford.edu/~jurafsky/slp3/" target="_blank" class="res-item"><h4>Speech and Language Processing</h4><div class="author">Jurafsky & Martin</div><span class="res-tag">Free PDF</span></a>
+<a href="https://github.com/jacobeisenstein/gt-nlp-class/blob/master/notes/eisenstein-nlp-notes.pdf" target="_blank" class="res-item"><h4>Natural Language Processing</h4><div class="author">Jacob Eisenstein</div><span class="res-tag">Free PDF</span></a>
+</div>
+<div class="res-category">RL</div><div class="res-grid">
+<a href="http://incompleteideas.net/book/the-book-2nd.html" target="_blank" class="res-item"><h4>Reinforcement Learning: An Introduction</h4><div class="author">Sutton & Barto</div><span class="res-tag">Free PDF</span></a>
+</div>
+<div class="res-category">Advanced Theory</div><div class="res-grid">
+<a href="https://probml.github.io/pml-book/book1.html" target="_blank" class="res-item"><h4>Probabilistic ML: Introduction</h4><div class="author">Kevin Murphy</div><span class="res-tag">Free PDF</span></a>
+<a href="https://probml.github.io/pml-book/book2.html" target="_blank" class="res-item"><h4>Probabilistic ML: Advanced</h4><div class="author">Kevin Murphy</div><span class="res-tag">Free PDF</span></a>
+<a href="https://www.microsoft.com/en-us/research/publication/pattern-recognition-machine-learning/" target="_blank" class="res-item"><h4>Pattern Recognition & ML</h4><div class="author">Christopher Bishop</div><span class="res-tag">Free PDF</span></a>
+<a href="https://www.inference.org.uk/itprnn/book.pdf" target="_blank" class="res-item"><h4>Information Theory & Learning</h4><div class="author">David MacKay</div><span class="res-tag">Free PDF</span></a>
+<a href="https://szeliski.org/Book/" target="_blank" class="res-item"><h4>Computer Vision: Algorithms</h4><div class="author">Richard Szeliski</div><span class="res-tag">Free PDF</span></a>
+</div>
+<div class="res-category">Python</div><div class="res-grid">
+<a href="https://automatetheboringstuff.com" target="_blank" class="res-item"><h4>Automate the Boring Stuff</h4><div class="author">Al Sweigart</div><span class="res-tag">Free HTML</span></a>
+<a href="https://greenteapress.com/thinkpython2/html/index.html" target="_blank" class="res-item"><h4>Think Python</h4><div class="author">Allen Downey</div><span class="res-tag">Free HTML</span></a>
+<a href="https://greenteapress.com/wp/think-bayes/" target="_blank" class="res-item"><h4>Think Bayes</h4><div class="author">Allen Downey</div><span class="res-tag">Free HTML</span></a>
+<a href="https://greenteapress.com/thinkstats2/html/index.html" target="_blank" class="res-item"><h4>Think Stats</h4><div class="author">Allen Downey</div><span class="res-tag">Free HTML</span></a>
+</div>
+</div>
+
+<!-- TAB: PAPERS -->
+<div class="tab-panel" id="panel-papers">
+<h2 class="course-header">Landmark Papers</h2><p style="font-size:14px;color:var(--muted);margin-bottom:24px">15 papers that shaped modern AI — all free on arXiv.</p>
+<div class="res-category">Foundations</div><div class="res-grid">
+<a href="https://arxiv.org/pdf/1706.03762" target="_blank" class="paper-item"><h4>Attention Is All You Need</h4><div class="author">Vaswani et al., 2017 — The Transformer</div><span class="paper-tag">PDF ↓</span></a>
+<a href="https://arxiv.org/pdf/1810.04805" target="_blank" class="paper-item"><h4>BERT</h4><div class="author">Devlin et al., 2018</div><span class="paper-tag">PDF ↓</span></a>
+<a href="https://arxiv.org/pdf/1512.03385" target="_blank" class="paper-item"><h4>ResNet</h4><div class="author">He et al., 2015</div><span class="paper-tag">PDF ↓</span></a>
+<a href="https://arxiv.org/pdf/1301.3781" target="_blank" class="paper-item"><h4>Word2Vec</h4><div class="author">Mikolov et al., 2013</div><span class="paper-tag">PDF ↓</span></a>
+</div>
+<div class="res-category">LLMs</div><div class="res-grid">
+<a href="https://arxiv.org/pdf/2005.14165" target="_blank" class="paper-item"><h4>GPT-3</h4><div class="author">Brown et al., 2020</div><span class="paper-tag">PDF ↓</span></a>
+<a href="https://arxiv.org/pdf/2203.02155" target="_blank" class="paper-item"><h4>InstructGPT / RLHF</h4><div class="author">Ouyang et al., 2022</div><span class="paper-tag">PDF ↓</span></a>
+<a href="https://arxiv.org/pdf/2001.08361" target="_blank" class="paper-item"><h4>Scaling Laws</h4><div class="author">Kaplan et al., 2020</div><span class="paper-tag">PDF ↓</span></a>
+<a href="https://arxiv.org/pdf/2203.11171" target="_blank" class="paper-item"><h4>Chinchilla</h4><div class="author">Hoffmann et al., 2022</div><span class="paper-tag">PDF ↓</span></a>
+</div>
+<div class="res-category">Techniques</div><div class="res-grid">
+<a href="https://arxiv.org/pdf/2106.09685" target="_blank" class="paper-item"><h4>LoRA</h4><div class="author">Hu et al., 2021</div><span class="paper-tag">PDF ↓</span></a>
+<a href="https://arxiv.org/pdf/2201.11903" target="_blank" class="paper-item"><h4>Chain-of-Thought</h4><div class="author">Wei et al., 2022</div><span class="paper-tag">PDF ↓</span></a>
+<a href="https://arxiv.org/pdf/2005.11401" target="_blank" class="paper-item"><h4>RAG</h4><div class="author">Lewis et al., 2020</div><span class="paper-tag">PDF ↓</span></a>
+<a href="https://arxiv.org/pdf/2212.08073" target="_blank" class="paper-item"><h4>Constitutional AI</h4><div class="author">Bai et al., 2022</div><span class="paper-tag">PDF ↓</span></a>
+</div>
+<div class="res-category">Generative</div><div class="res-grid">
+<a href="https://arxiv.org/pdf/1406.2661" target="_blank" class="paper-item"><h4>GANs</h4><div class="author">Goodfellow et al., 2014</div><span class="paper-tag">PDF ↓</span></a>
+<a href="https://arxiv.org/pdf/2006.11239" target="_blank" class="paper-item"><h4>DDPM (Diffusion)</h4><div class="author">Ho et al., 2020</div><span class="paper-tag">PDF ↓</span></a>
+<a href="https://arxiv.org/pdf/2112.10752" target="_blank" class="paper-item"><h4>Latent Diffusion</h4><div class="author">Rombach et al., 2021</div><span class="paper-tag">PDF ↓</span></a>
+</div>
+<div class="disclaimer"><strong>More:</strong> <a href="https://arxiv.org/list/cs.LG/recent" target="_blank">arXiv cs.LG</a> &middot; <a href="https://paperswithcode.com" target="_blank">Papers With Code</a> &middot; <a href="https://scholar.google.com" target="_blank">Google Scholar</a> &middot; <a href="https://www.connectedpapers.com" target="_blank">Connected Papers</a></div>
+</div>
+
+<!-- TAB: PLATFORMS -->
+<div class="tab-panel" id="panel-platforms">
+<h2 class="course-header">Where to build</h2>
+<div class="res-category">Open Source</div><div class="res-grid">
+<a href="https://huggingface.co" target="_blank" class="res-item"><h4>Hugging Face</h4><div class="author">Models, datasets, Spaces. The GitHub of ML.</div></a>
+<a href="https://ollama.com" target="_blank" class="res-item"><h4>Ollama</h4><div class="author">Run LLMs locally. One command.</div></a>
+<a href="https://lmstudio.ai" target="_blank" class="res-item"><h4>LM Studio</h4><div class="author">Desktop app for local LLMs.</div></a>
+</div>
+<div class="res-category">Cloud APIs</div><div class="res-grid">
+<a href="https://platform.openai.com" target="_blank" class="res-item"><h4>OpenAI</h4><div class="author">GPT-4, o3, DALL-E, Whisper, Codex.</div></a>
+<a href="https://console.anthropic.com" target="_blank" class="res-item"><h4>Anthropic</h4><div class="author">Claude — Opus, Sonnet, Haiku, Fable.</div></a>
+<a href="https://aistudio.google.com" target="_blank" class="res-item"><h4>Google AI Studio</h4><div class="author">Gemini, 1M+ context, free tier.</div></a>
+</div>
+<div class="res-category">Dev Tools</div><div class="res-grid">
+<a href="https://cursor.com" target="_blank" class="res-item"><h4>Cursor</h4><div class="author">AI-native code editor.</div></a>
+<a href="https://github.com/features/copilot" target="_blank" class="res-item"><h4>GitHub Copilot</h4><div class="author">AI pair programmer. Free tier.</div></a>
+<a href="https://replit.com" target="_blank" class="res-item"><h4>Replit</h4><div class="author">Browser IDE with AI.</div></a>
+</div>
+<div class="disclaimer">Some links may contain referral codes.</div>
+</div>
+
+</div></div>
+
+<footer>Quantum Library &middot; Links only, no advice. &middot; <a href="https://x.com/neotdal" target="_blank">@neotdal</a></footer>
+
+<script>
+function showGate(){document.getElementById('homepage').classList.add('hidden');document.getElementById('gatePage').classList.add('active');startTimer()}
+function showStep1(){document.getElementById('step1').classList.remove('step-done');document.getElementById('step2').classList.add('step-done')}
+async function pasteLink(){try{const t=await navigator.clipboard.readText();document.getElementById('postInput').value=t}catch(e){}}
+function validatePost(){const v=document.getElementById('postInput').value.trim(),e=document.getElementById('postError');if(v.includes('x.com/neotdal/')||v.includes('twitter.com/neotdal/')){e.style.display='none';document.getElementById('step1').classList.add('step-done');document.getElementById('step2').classList.remove('step-done')}else{e.style.display='block'}}
+function unlockCourse(){document.getElementById('gatePage').classList.remove('active');document.getElementById('coursePage').classList.add('active');localStorage.setItem('ql_unlocked','1')}
+function startTimer(){let t=86399;const el=document.getElementById('timer');setInterval(()=>{if(t<=0)return;t--;const h=String(Math.floor(t/3600)).padStart(2,'0'),m=String(Math.floor((t%3600)/60)).padStart(2,'0'),s=String(t%60).padStart(2,'0');el.textContent=h+' : '+m+' : '+s},1000)}
+function showTab(name,btn){document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));document.getElementById('panel-'+name).classList.add('active');if(btn)btn.classList.add('active')}
+function toggleModule(id){document.getElementById(id).classList.toggle('open')}
+function resetProgress(){document.querySelectorAll('.prove-check').forEach(c=>c.checked=false)}
+if(localStorage.getItem('ql_unlocked')==='1'){/* returning user can be auto-unlocked */}
+</script>
+</body>
+</html>
